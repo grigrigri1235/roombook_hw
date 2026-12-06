@@ -1,0 +1,28 @@
+{
+  "server": {"host": "127.0.0.1", "port": 8080, "tick_seconds": 30},
+  "db": {"path": "data/roombook.db"},
+  "auth": {"admin_email": "admin@campus.example", "admin_token": "dev-admin"},
+  "hours": {"open": "08:00", "close": "22:00", "slot_minutes": 15},
+  "bookings": {
+    "min_minutes": 30, "max_minutes_student": 240, "max_minutes_staff": 480,
+    "max_days_ahead": 21, "pay_within_minutes": 15, "approval_within_hours": 24,
+    "no_show_grace_minutes": 15, "checkin_early_minutes": 15
+  },
+  "rooms": {"default_cleaning_minutes": 15},
+  "policy": {"approval_seats": 10, "cancel_cutoff_minutes": 60, "staff_cancel_cutoff_minutes": 0},
+  "quotas": {
+    "student_minutes_per_week": 600, "student_live_bookings": 3, "staff_minutes_per_week": 1200,
+    "student_minutes_per_day": null, "staff_minutes_per_day": null
+  },
+  "pricing": {
+    "hourly": 1000, "large_room_seats": 8, "large_room_hourly_extra": 500,
+    "evening_start": "18:00", "evening_hourly_extra": 500, "staff_discount_percent": 50,
+    "hourly_by_size": [], "peak": [], "weekend_days": [4, 5], "weekend_percent": 0,
+    "long_booking_minutes": 180, "long_booking_percent": 0, "minimum_charge": 0
+  },
+  "payments": {"currency": "ILS", "max_attempts": 2},
+  "mail": {"from": "rooms@campus.example", "staff_to": "staff@campus.example"},
+  "jobs": {"expire_unpaid": 1, "no_show": 5, "retry_refunds": 1, "nightly_report": 1440, "disabled": []},
+  "plugins_file": "config/plugins.txt",
+  "plugin_config": {}
+}

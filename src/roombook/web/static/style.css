@@ -1,0 +1,14 @@
+body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 52rem; padding: 0 1rem; }
+header { display: flex; gap: 1rem; align-items: baseline; border-bottom: 1px solid #ccc; }
+nav a { margin-right: .75rem; }
+#msg { min-height: 1.5rem; }
+#msg.error { color: #a00; }
+#msg.ok { color: #060; }
+li.room { margin: .4rem 0; }
+table { border-collapse: collapse; width: 100%; }
+td { border-bottom: 1px solid #eee; padding: .3rem; }
+.status { font-weight: bold; }
+.status-confirmed { color: #060; }
+.status-held, .status-pending { color: #a60; }
+.status-cancelled, .status-expired, .status-no_show { color: #888; }
+input { margin-right: .3rem; }

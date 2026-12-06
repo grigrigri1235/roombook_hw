@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>roombook</title>
+<link rel="stylesheet" href="/static/style.css">
+<script defer src="/static/roombook.js"></script>
+<script defer src="/static/app.js"></script>
+</head>
+<body>
+<header>
+  <h1>roombook</h1>
+  <nav id="nav" aria-label="menu"></nav>
+  <span id="who"></span>
+</header>
+<div id="msg" role="status"></div>
+<main id="main">
+  <section id="login">
+    <h2>Sign in</h2>
+    <form id="signup">
+      <input name="email" type="email" placeholder="email" required>
+      <input name="name" placeholder="name" required>
+      <button>Create account</button>
+    </form>
+    <form id="token-form">
+      <input name="token" placeholder="paste a token" required>
+      <button>Use token</button>
+    </form>
+  </section>
+  <section id="rooms">
+    <h2>Rooms</h2>
+    <form id="filters">
+      <label>Date <input name="date" placeholder="DD/MM/YYYY" size="10"></label>
+      <label>Seats <input name="seats" type="number" min="1" size="3"></label>
+      <label>Building <input name="building" size="6"></label>
+      <button>Search</button>
+    </form>
+    <ul id="room-list"></ul>
+  </section>
+  <section id="detail" hidden>
+    <h2 id="detail-title"></h2>
+    <p>Free: <span id="free"></span></p>
+    <form id="book-form">
+      <input name="start" placeholder="HH:MM" size="5" required>
+      <input name="end" placeholder="HH:MM" size="5" required>
+      <button type="button" id="quote-btn">Price</button>
+      <button>Book</button>
+    </form>
+    <p id="quote"></p>
+  </section>
+  <section id="bookings">
+    <h2>My bookings</h2>
+    <table id="booking-table"><tbody></tbody></table>
+  </section>
+</main>
+</body>
+</html>
