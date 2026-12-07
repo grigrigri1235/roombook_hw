@@ -126,7 +126,7 @@ Two examples, only to show the spirit:
 **Setup, step by step:** `docs/agent_setup.md` (how to get the free API key, where to put it, the first call, and the free-tier limits).
 
 - **Model:** `gemini-3.5-flash-lite` through `langchain-google-genai`, with your own free API key in the environment variable `GOOGLE_API_KEY`. **Never put the key in the repo**.
-- **New packages:** for this package only, add `langchain==1.5.2` and `langchain-google-genai==4.5.2` to `dependencies` in `pyproject.toml`, then `pip install -e ".[dev]"` again.
+- **New packages:** for this package only, add `langchain==1.5.2` and `langchain-google-genai==4.5.2` to `dependencies` in `pyproject.toml`, then run the same install line as in Setup again: `pip install -e ".[dev]"`. (`.` is this folder; `[dev]` is not a variable: it is the group of extra tools named `dev` in `pyproject.toml`, pytest and pre-commit. Type it as is.)
 - **It calls the model only inside its own route.** With no key or no network, the app still starts, every other test passes, and the agent's route answers `503` with a clear message.
 - **Its unit tests use a fake model** (L5), so `pytest` and GitHub need no key. At least one test checks that the agent calls the right tool.
 - **Its demo** uses the real model when `GOOGLE_API_KEY` is set. We run it with our own key.
@@ -200,6 +200,7 @@ Grading works like in HW2, and it is competitive.
 - **Three things count:** how good they are, how creative they are, and (of course) how correct they are.
 - **Correct means:** the waitlist passes the hidden tests at the waitlist tag and again at the joined tag. The required git structure is there. The agent package meets its requirements.
 - **The report matters a lot.** We put heavy emphasis on it. Write it with care, as you work.
+- **Your research process with the agent:** brainstorming, planning, reviewing...
 
 ## Tips
 - **Check /usage and /context often!**
