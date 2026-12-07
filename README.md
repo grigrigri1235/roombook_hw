@@ -202,6 +202,13 @@ Grading works like in HW2, and it is competitive.
 - **The report matters a lot.** We put heavy emphasis on it. Write it with care, as you work.
 - **Your research process with the agent:** brainstorming, planning, reviewing...
 
+## Submit
+
+**Due: 17.12.26, 23:59.**
+
+- **The code:** nothing to send. We grade what is on GitHub at that time: `main`, your three package branches and all six tags. Check that `grigrigri1235` is a collaborator on your repo.
+- **The report:** by email to eran.b@campus.technion.ac.il, by the same time. Write your full name, ID, a link to your repo, and a link to your report's Google Doc. Share the Doc with eran.ben.elihao@gmail.com **as editor**, so we can see the version history.
+
 ## Tips
 - **Check /usage and /context often!**
 - **Start a chat with a goal and a few paths,** not "read the repo"
