@@ -7,7 +7,7 @@ You get **roombook**, a campus room-booking app: Python, about 160k tokens of co
 In Exercise 1 you add **3 packages** to it, each a plugin in its own folder, on its own git branch:
 
 - **Package 1, the waitlist:** the same spec for everyone, checked by hidden tests.
-- **Packages 2 and 3, your own ideas:** anything cool. Graded on quality and creativity.
+- **Packages 2 and 3, your own ideas:** anything cool. Graded on quality and creativity. **One of them must be an agent built with LangChain** (see [The agent package](#the-agent-package)).
 
 Then you join the three into `main`, fix what breaks, and push it all to GitHub.
 
@@ -18,12 +18,12 @@ Two rules to remember:
 
 ## Rules
 
-- **Antigravity CLI only,** model `gemini-4-hydrogen-medium` (pick it with `/model`). No other AI tools, except a separate browser chat for background reading, with no code in it.
+- **Antigravity CLI only,** model `gemini-4-hydrogen-medium` (pick it with `/model`). No other AI tools, except a separate browser chat for background reading and documentation (e.g. how to use git commands).
 - **Work alone.**
 - **Linux or Mac.** On Windows, do the whole HW in **WSL**: the repo, the venv, `agy`, git and `gh` all live in WSL. Keep the repo in the WSL file system (`~/...`), not under `/mnt/c`.
-- **No new pip packages.** The standard library plus what `pyproject.toml` already lists.
-- **No network or LLM calls at run time.** Your plugins must work offline.
-- **Never `git commit --no-verify`,** never force push, never `reset` or `rebase` pushed work. Undo pushed work with `git revert`.
+- **No new pip packages.** The standard library plus what `pyproject.toml` already lists. One exception: the agent package (below).
+- **No network or LLM calls at run time.** Your plugins must work offline. One exception: the agent package, only inside its own route.
+- **Use good git practices taught in lesson**
 - **Don't change the core to make your plugin easier,** except small seam fixes. If you make one, name it in that package's tag message.
 
 ## What you get
@@ -32,7 +32,7 @@ A private GitHub template repo, `roombook_hw`, with this assignment as its `READ
 
 - `docs/app.md`: what the app does, how to install and run it, and where to read first.
 - `AGENTS.md`: short rules for the coding agent. Yours to change.
-- `.github/workflows/test.yml`: GitHub runs `pytest` on every push. Keep it green.
+- `.github/workflows/test.yml`: GitHub runs `pytest` on every push.
 - `docs/`: `architecture.md` ("to work on X, read these files"), `domain_rules.md`, `extension_points.md` (how a plugin plugs in), `spec_waitlist.md` (package 1), `packages_map.md` (the git map you write at the end).
 - `src/roombook/`: the app, in 10 folders (the domains, plus `core/`, `storage/`, `web/` and `legacy/`) and `plugins/`.
 - `src/roombook/plugins/waitlist/`: package 1's folder, with the HTTP part already done.
@@ -40,7 +40,7 @@ A private GitHub template repo, `roombook_hw`, with this assignment as its `READ
 - `tests/`: unit, invariant and end-to-end tests, plus the public waitlist tests.
 - `tools/check_tags.py`: checks your branches, tags and map. Read-only.
 
-**Don't read it all, and don't let the agent read it all.** `docs/` plus `core/` plus one domain is enough for most tasks.
+**Use context management techniques taught in lesson**
 
 ## Setup (once)
 
@@ -75,26 +75,20 @@ Before any package, build a **guard** that stops the agent from writing to git. 
 
 **Requirement.** A project hook in your repo that:
 
-- **denies** every git command that changes the repo, the index, refs or the remote: `commit`, `add`, `tag`, `merge`, `push`, `reset`, `checkout`, `switch`, `branch`, `rebase`, `stash`, `revert`, `rm`, `mv`, `restore`, `clean`, `cherry-pick`... (the safest way: deny every git command that isn't on the allowed list);
+- **denies** every git command that isn't on the allowed list (every git command that changes the repo, the index, refs or the remote);
 - **allows** only `git status`, `git diff`, `git log` and `git show`;
-- catches the usual tricks: `git -C . commit`, `sh -c "git commit"`, `cd x && git push`, `ls; git add .`;
 - tells the agent why it was denied, so it asks you instead of trying again.
 
-**Facts about `agy` hooks** (we checked them; L5 showed the hook format):
+**Facts about `agy` hooks**:
 
 - Project hooks live in `.agents/hooks.json`, plus your script next to it (for example `.agents/hooks/git_guard.py`). They run before a tool call (`PreToolUse`). Commands go through the tool `run_command`. The `hooks.json` format is the one from the L5 hooks slides.
 - The hook gets JSON on stdin. The command is in `toolCall.args.CommandLine`.
 - The hook runs **inside `.agents/`**, through `sh -c`. Use `python3`.
 - **To deny:** exit 0 and print `{"decision": "deny", "reason": "..."}` on stdout.
-- **For commands you don't block, print nothing.** Don't print `allow`: it approves the command with no prompt.
+- **For commands you don't block, print nothing.** Don't print `allow`: it can approve the command with no prompt.
 - **A broken hook fails open, silently.** A wrong path or a crash in your script means no guard and no error on screen, only a line in the `agy` log (`~/.gemini/antigravity-cli/log/`, look for `pre-tool hook ... failed`).
 
-**Test it, then commit it, then test it in `agy`:**
-
-1. **A pytest file** (for example `tests/test_git_guard.py`) that feeds your script JSON, the way `agy` does: every allowed command prints nothing, every blocked command and every trick prints a deny. Run `pytest`.
-2. **Commit it on `main`:** `.agents/` and that test, after you review the diff. Now `git status` is clean.
-3. **In `agy`:** run `/hooks` and see your hook listed. Then ask the agent to commit something. The denial shows up in the agent's answer, with your reason. The agent must not try another way, and `git status` must still work. If the commit went through, your hook is broken (it fails silently): check the log.
-4. **Tag that commit as your baseline** (see [Git structure](#git-structure)) and push `main` and the tag. All three package branches start from it, so the guard is on every branch.
+# EXERCISE 1
 
 ## Package 1: waitlist with holds
 
@@ -108,15 +102,15 @@ The spec is `docs/spec_waitlist.md`. Read it first.
 
 ## Packages 2 and 3: your own ideas
 
-Build something cool on top of roombook. No approval needed. Two examples, only to show the spirit:
+Build something cool on top of roombook. No approval needed.
 
+Two examples, only to show the spirit:
 - **Floor map:** an SVG map of a floor, rooms free or taken live, click a room to book it.
 - **Smart suggestions:** the room you want is taken, so you get ranked alternatives (another room, another time).
 
-**How to start one:** copy `src/roombook/plugins/_skeleton/` to `src/roombook/plugins/<name>/` and `tests/plugins/_skeleton/` to `tests/plugins/<name>/`. Add `<name>` to `config/plugins.txt`. The skeleton has the HTTP done: each route calls a function in `logic.py` (marked `# insert your function here` in `routes.py`). You write those functions.
+**How to start one:** copy `src/roombook/plugins/_skeleton/` to `src/roombook/plugins/<name>/` and `tests/plugins/_skeleton/` to `tests/plugins/<name>/` (`<name>`: lowercase letters, digits and `_`, starting with a letter). In the copied plugin and test files, replace every `_skeleton` with `<name>`: imports, URL paths, `plugin_state`, `app_plugins` and the demo name. Until you do, your copy still runs the skeleton's code. Add `<name>` to `config/plugins.txt`. The skeleton has the HTTP done: each route calls a function in `logic.py` (marked `# insert your function here` in `routes.py`). You write those functions.
 
 **Each open package must have:**
-
 - its own folder `plugins/<name>/` and `tests/plugins/<name>/`, its own branch, its own tag
 - at least one route, and its own unit tests (see [Tests](#tests))
 - a demo: a `demo(app)` function in your plugin's `__init__.py` (see `plugins/_example/`), so that `python -m roombook.demo <name>` shows the feature in under 60 s with no setup
@@ -125,9 +119,22 @@ Build something cool on top of roombook. No approval needed. Two examples, only 
 
 **One warning:** two packages that react to the same thing (for example, a slot that frees up) can clash after the join, even when each one is green alone. `python -m roombook.plugins --list` shows who handles what, in which order.
 
+### The agent package
+
+**One of your two open packages must be an agent,** built with LangChain as in L5. What it does is up to you.
+
+**Setup, step by step:** `docs/agent_setup.md` (how to get the free API key, where to put it, the first call, and the free-tier limits).
+
+- **Model:** `gemini-3.5-flash-lite` through `langchain-google-genai`, with your own free API key in the environment variable `GOOGLE_API_KEY`. **Never put the key in the repo**.
+- **New packages:** for this package only, add `langchain==1.5.2` and `langchain-google-genai==4.5.2` to `dependencies` in `pyproject.toml`, then `pip install -e ".[dev]"` again.
+- **It calls the model only inside its own route.** With no key or no network, the app still starts, every other test passes, and the agent's route answers `503` with a clear message.
+- **Its unit tests use a fake model** (L5), so `pytest` and GitHub need no key. At least one test checks that the agent calls the right tool.
+- **Its demo** uses the real model when `GOOGLE_API_KEY` is set. We run it with our own key.
+- Everything in "Each open package must have" still applies.
+
 ## Tests
 
-- **Required:** unit tests of your own logic, as in L5: pytest, arrange-act-assert, `parametrize`, `pytest.raises`, the fake clock and the fake gateway. Test your functions directly.
+- **Required:** unit tests of your own logic, as in L5: pytest, arrange-act-assert, `parametrize`, `pytest.raises`, the fake gateway, and the repo's fake clock (the `clock` fixture). Test your functions directly.
 - **Optional:** route tests. The public waitlist tests show how (read their header comment), and so does `tests/plugins/_skeleton/`.
 - `pytest` runs everything in under 30 s. Run it before every commit, and after every merge.
 
@@ -151,14 +158,11 @@ main:  [template]──guard──●baseline───────────�
 6. **Push everything:** `git push -u origin <branch>` for each branch, and each tag by name: `git push origin <tag>`.
 7. **Check it:** `python tools/check_tags.py`. It prints one PASS / FAIL / SKIP table (it reads `PACKAGES.md`, so run it on `main` after the pre-join commit).
 
-**Expect one conflict at the join:** each branch adds a line to `config/plugins.txt`. Keep all the lines. Other clashes are yours to find. A merge can also be clean and still break the tests: that's why you run `pytest` after every merge.
-
 **Commands class didn't show:**
 
 | What | Command |
 |---|---|
 | Push a new branch and link it | `git push -u origin <branch>` |
-| Push one tag | `git push origin <tag>` |
 | Is the tag annotated? | `git cat-file -t <tag>` → `tag` (good) or `commit` (lightweight, wrong) |
 | A tag's message and commit | `git show <tag>` |
 | Tags on GitHub | `git ls-remote --tags origin` |
@@ -169,40 +173,37 @@ main:  [template]──guard──●baseline───────────�
 - A **tag** says what state it marks: `waitlist-ready`, `v0.9.0-pre-join`. Versions follow SemVer, as in L6.
 - A **branch** says its purpose: `feat/waitlist`, `try/heatmap`. Pick one scheme and keep it.
 - A tag never has the same name as a branch.
-- Every tag message says **why**, not only what.
+- Every tag, all six, is annotated: `git tag -a <tag> -m "<why>"`. `check_tags.py` fails a lightweight tag. The message says **why**, not only what.
 
-### Git practices (from L6)
-
-- Commit before every agent run, from a clean `git status`. Then every undo is a git undo.
-- Small commits with one purpose each. About 100 lines is fine; 1000 is too big.
-- Message: `type: what`, then a body that says why.
-- Review before you commit: `git diff`, `git add -p`, `git diff --staged`.
-- pre-commit (ruff + gitleaks) runs on every commit. Fix what it finds; never skip it.
-- No secrets in the repo, on any branch.
 
 ## Context
 
-A model's **smart zone** is about 100k–150k tokens of context, and less for smaller models. Above it the model doesn't fail; it just gets worse and burns quota faster. This repo is about 160k tokens, so an agent that reads everything is already past it.
+A model's **smart zone** is about 100k–150k tokens of context, and less for smaller models. Above it the model gets worse and burns quota faster.
 
 Good context management keeps the main agent **and every subagent** below that line. How you do it is up to you: when to start a new chat, when to use a subagent, when to compact, what to put in notes files, what to give the agent and what to leave out. Use everything from L3.
 
 **Track it as you go.** Before each new chat, and at the end of each chat, take a `/context` screenshot. Take `/usage` at the start and at the end of the HW.
 
-**Quota.** We ran part of Exercise 1 ourselves on the free plan, with `gemini-4-hydrogen-medium`, in several small chats: the guard took about 9% of the weekly quota, and the waitlist about 40%. Plan for about one week of quota for Exercise 1. Each step in a chat re-reads the whole chat, so a long chat costs much more than its size suggests: several short, focused chats are cheaper than one long one.
+## Report
+A Google Doc, typed there **as you work**:
 
-## Report (Exercise 1 part)
+- **Every context-management method you used:** when, and why that method there. For example: a new chat (when, why, and how full the old one was), a subagent, compaction, a notes file, a plan before code, etc.
+Use the L3 methods as your checklist.
+- **Every git action you used** and why. Similarly to how you explain every context management method you used.
+- **Every time you ran `pytest`** for stuff beyond unit tests
 
-As in HW2: a Google Doc, typed there as you work (we check the version history). For Exercise 1 it includes:
+## Grading
 
-- **Every context-management method you used:** when, and why that method there. For example: a new chat (when, why, and how full the old one was), a subagent, compaction, a notes file, a plan before code, giving only paths. The L3 list is your checklist.
-- Your `/context` and `/usage` screenshots, with a short explanation.
-- Your guard: what it blocks, how you tested it, and what it misses.
+Grading works like in HW2, and it is competitive.
 
-Exercise 2, the rest of the report, grading and how to submit: coming soon.
+- **Compared with the class.** Your features are ranked against everyone else's, with a curve like HW2's.
+- **Three things count:** how good they are, how creative they are, and (of course) how correct they are.
+- **Correct means:** the waitlist passes the hidden tests at the waitlist tag and again at the joined tag. The required git structure is there. The agent package meets its requirements.
+- **The report matters a lot.** We put heavy emphasis on it. Write it with care, as you work.
 
 ## Tips
-
-- **Start a chat with a goal and a few paths,** not "read the repo". `docs/architecture.md` tells you which files matter for each task.
-- **Write the waitlist plan before code.** Holds, expiry and payment touch four domains. A plan you fix early is cheap; code you fix late isn't.
-- **Run the tests yourself,** in a second terminal, so the long output doesn't fill the agent's context.
-- **Start early.** The free quota refreshes once a week, and Exercise 1 needs about a week of it.
+- **Check /usage and /context often!**
+- **Start a chat with a goal and a few paths,** not "read the repo"
+- **Write plans before code.** and make sure via grilling that your agent is aligned with your thoughts
+- **Run the bash commands yourself** in a second terminal, so the long output doesn't fill the agent's context.
+- **Start early.** The free quota refreshes once a week
